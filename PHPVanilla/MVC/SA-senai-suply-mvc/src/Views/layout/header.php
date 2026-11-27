@@ -50,6 +50,7 @@ $usuarioPerfil = $_SESSION['usuario_perfil'] ?? null;
             <?php endif; ?>
             <span class="user-tag">👤 <?= htmlspecialchars($usuarioNome) ?> (<strong><?= htmlspecialchars((string)$usuarioPerfil) ?></strong>)</span>
             <form action="/logout" method="POST" style="display:inline;margin:0;">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken ?? '') ?>">
                 <button type="submit" class="btn btn-danger" style="padding:5px 10px;font-size:0.75rem;">Sair</button>
             </form>
         <?php else: ?>

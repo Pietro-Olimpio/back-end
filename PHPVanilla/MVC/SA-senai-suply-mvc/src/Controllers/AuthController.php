@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\AuthGuard;
 use App\Core\Logger;
 use App\Models\Usuario;
 
@@ -48,4 +49,14 @@ final class AuthController extends Controller {
 
 
     //método de logout
+    public function logout(): void {
+        AuthGuard::proteger(['gestor', 'almoxarife', 'admin']);
+        if (!$this->validarCsrfToken($_POST['csrf_token'] ?? null)) {
+            http_response_code(419);
+            exit('Token CSRF inválido.');
+        }
+        $_SESSION = [];
+        session_destroy();
+        $this->redirecionar('/login');
+    }
 }

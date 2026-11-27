@@ -10,6 +10,7 @@ abstract class Controller {
 
     //método para renderizar layout ijetando dados padrão
      protected function renderizar(string $view, array $dados = []): void {
+        $dados['csrfToken'] ??= $this->obterCsrfToken();
         extract($dados, EXTR_SKIP);
         $arquivoView = dirname(__DIR__) . "/Views/{$view}.php";
         if (!file_exists($arquivoView)) {

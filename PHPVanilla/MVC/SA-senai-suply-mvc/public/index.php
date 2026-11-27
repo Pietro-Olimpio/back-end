@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Controllers\ProdutoController;
+use App\Controllers\MovimentacaoController;
 use App\Core\AuthGuard;
 use App\Core\Roteador;
 

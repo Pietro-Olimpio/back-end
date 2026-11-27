@@ -22,6 +22,7 @@ final Class HomeController extends Controller {
             "totalInsumos"  => $totalInsumos,
             "totalEstoque"  => $totalEstoque,
             "ultimasMovimentacoes"  => $ultimasMovimentacoes
+            ,"csrfToken" => $this->obterCsrfToken()
         ]);
     }
 }
