@@ -27,6 +27,21 @@ final class Produto{
         $res = $stmt->fetch();
         return $res ?: null;
     }
+
+    public static function buscarPorCategoria(string $categoria): array
+    {
+        $sql = 'SELECT id, nome, categoria, preco, estoque, cadastrado_em
+            FROM produtos WHERE categoria = :categoria ORDER BY nome ASC';
+        $stmt = self::pdo()->prepare($sql);
+        $stmt->execute([':categoria' => trim($categoria)]);
+        return $stmt->fetchAll();
+    }
+
+    public static function excluir(int $id): bool
+    {
+        $stmt = self::pdo()->prepare('DELETE FROM produtos WHERE id = :id');
+        return $stmt->execute([':id' => $id]);
+    }
     
     //Cadastrar um Novo Produto
     public static function salvar(string $nome, string $cat, float $preco, int $est): bool {

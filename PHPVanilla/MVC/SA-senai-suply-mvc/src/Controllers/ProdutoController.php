@@ -11,11 +11,38 @@ final class ProdutoController extends Controller {
 
     //método para listar os produtos
     public function listar ():void {
-        $produtos = Produto::listarTodos();
+        $categoria = trim((string)($_GET['categoria'] ?? ''));
+        $produtos = $categoria === '' ? Produto::listarTodos() : Produto::buscarPorCategoria($categoria);
         $this->renderizar('produtos/listar', [
             'titulo'   => 'Catálogo Geral de Insumos',
-            'produtos' => $produtos
+            'produtos' => $produtos,
+            'categoriaSelecionada' => $categoria
         ]);       
+    }
+
+    public function detalhar(int $id): void
+    {
+        $produto = Produto::buscarPorId($id);
+        if (!$produto) {
+            $this->renderizarJson(['erro' => 'Produto não encontrado.'], 404);
+            return;
+        }
+        $this->renderizarJson($produto);
+    }
+
+    public function api(): void
+    {
+        $this->renderizarJson(['produtos' => Produto::listarTodos()]);
+    }
+
+    public function excluir(): void
+    {
+        if (!$this->validarCsrfToken($_POST['csrf_token'] ?? null)) {
+            $this->renderizarJson(['erro' => 'Falha na validação CSRF.'], 419);
+            return;
+        }
+        Produto::excluir((int)($_POST['id'] ?? 0));
+        $this->redirecionar('/produtos');
     }
 
     //método para renderizar o formulário de cadastro de produtos

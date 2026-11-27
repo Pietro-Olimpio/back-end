@@ -6,6 +6,12 @@ namespace App\Core;
 use RuntimeException;
 
 abstract class Controller {
+    protected function renderizarJson(array $dados, int $status = 200): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code($status);
+        echo json_encode($dados, JSON_UNESCAPED_UNICODE);
+    }
     //classe abstrata com elementos de segurança e renderização de layout
 
     //método para renderizar layout ijetando dados padrão

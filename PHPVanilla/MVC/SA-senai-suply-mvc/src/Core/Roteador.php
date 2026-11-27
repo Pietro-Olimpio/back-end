@@ -19,16 +19,46 @@ final class Roteador {
     public function despachar(string $metodo, string $uri): void {
         $uriLimpa = '/' . trim((string)parse_url($uri, PHP_URL_PATH), '/');
         $metodoHttp = strtoupper($metodo);
+        $this->registrarAcesso($metodoHttp, $uriLimpa);
 
-        if (isset($this->rotas[$metodoHttp][$uriLimpa])) {
-            $registro = $this->rotas[$metodoHttp][$uriLimpa];
+        $rota = $this->localizarRota($metodoHttp, $uriLimpa);
+        if ($rota !== null) {
+            [$registro, $parametros] = $rota;
             $this->executarGuards($registro['guards']);
             [$classeController, $nomeMetodo] = $registro['acao'];
             $controller = new $classeController();
-            $controller->$nomeMetodo();
+            $parametros = array_map(
+                static fn(string $valor): int|string => ctype_digit($valor) ? (int)$valor : $valor,
+                $parametros
+            );
+            $controller->$nomeMetodo(...array_values($parametros));
             return;
         }
         $this->responderNaoEncontrado();
+    }
+
+    private function localizarRota(string $metodo, string $uri): ?array
+    {
+        foreach ($this->rotas[$metodo] ?? [] as $padrao => $registro) {
+            $regex = preg_replace('/\{([a-zA-Z_]+)\}/', '(?<$1>[^/]+)', $padrao);
+            if (preg_match('#^' . $regex . '$#', $uri, $dados)) {
+                return [$registro, array_filter($dados, 'is_string', ARRAY_FILTER_USE_KEY)];
+            }
+        }
+        return null;
+    }
+
+    private function registrarAcesso(string $metodo, string $uri): void
+    {
+        $diretorio = dirname(__DIR__, 2) . '/logs';
+        if (!is_dir($diretorio)) {
+            mkdir($diretorio, 0755, true);
+        }
+        $linha = sprintf(
+            "[%s] [IP: %s] %s %s%s",
+            date('Y-m-d H:i:s'), $_SERVER['REMOTE_ADDR'] ?? 'CLI', $metodo, $uri, PHP_EOL
+        );
+        file_put_contents($diretorio . '/acessos.log', $linha, FILE_APPEND | LOCK_EX);
     }
 
     // executar o guard (private)

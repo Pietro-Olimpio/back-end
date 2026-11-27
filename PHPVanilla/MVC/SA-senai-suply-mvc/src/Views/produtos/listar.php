@@ -6,6 +6,19 @@
         <?php endif; ?>
     </div>
 
+    <form action="/produtos" method="GET" style="margin:15px 0;">
+        <label for="categoria">Filtrar por categoria</label>
+        <select id="categoria" name="categoria">
+            <option value="">Todas</option>
+            <?php foreach (['Usinagem', 'Furação', 'Metrologia', 'Lubrificação', 'Fixação'] as $categoria): ?>
+                <option value="<?= htmlspecialchars($categoria) ?>" <?= ($categoriaSelecionada ?? '') === $categoria ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($categoria) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit" class="btn">Filtrar</button>
+    </form>
+
     <table>
         <thead>
             <tr>
@@ -39,6 +52,13 @@
                                 </a>
                             <?php else: ?>
                                 <span style="color:#64748b; font-size:0.8rem;">Somente Leitura</span>
+                            <?php endif; ?>
+                            <?php if (in_array($_SESSION['usuario_perfil'] ?? '', ['almoxarife', 'admin'])): ?>
+                                <form action="/produtos/excluir" method="POST" style="display:inline;" onsubmit="return confirm('Deseja excluir este insumo?');">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken ?? '') ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                                    <button type="submit" class="btn btn-danger">Excluir</button>
+                                </form>
                             <?php endif; ?>
                         </td>
                     </tr>

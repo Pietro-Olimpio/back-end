@@ -31,13 +31,16 @@ $roteador->registrar('POST', '/login', [AuthController::class, 'login']);
 $guardConsulta = [[AuthGuard::class, ['gestor', 'almoxarife', 'admin']]];
 $roteador->registrar('GET', '/', [HomeController::class, 'index'], $guardConsulta);
 $roteador->registrar('GET', '/produtos', [ProdutoController::class, 'listar'], $guardConsulta);
+$roteador->registrar('GET', '/api/produtos', [ProdutoController::class, 'api'], $guardConsulta);
 $roteador->registrar('GET', '/movimentacoes', [MovimentacaoController::class, 'historico'], $guardConsulta);
 $roteador->registrar('POST', '/logout', [AuthController::class, 'logout'], $guardConsulta);
 
 //3. Rotas Opereacionais de Escrita (Almoxarife e o Admin)
 $guardOperacional = [[AuthGuard::class, ['almoxarife', 'admin']]];
 $roteador->registrar('GET', '/produtos/novo', [ProdutoController::class, 'formulario'], $guardOperacional);
+$roteador->registrar('GET', '/produtos/{id}', [ProdutoController::class, 'detalhar'], $guardConsulta);
 $roteador->registrar('POST', '/produtos/salvar', [ProdutoController::class, 'salvar'], $guardOperacional);
+$roteador->registrar('POST', '/produtos/excluir', [ProdutoController::class, 'excluir'], $guardOperacional);
 $roteador->registrar('GET', '/movimentacoes/novo', [MovimentacaoController::class, 'formulario'], $guardOperacional);
 $roteador->registrar('POST', '/movimentacoes/salvar', [MovimentacaoController::class, 'salvar'], $guardOperacional);
 
