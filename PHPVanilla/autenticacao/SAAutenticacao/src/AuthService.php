@@ -10,7 +10,7 @@ final class AuthService {
     //criar funções static => não precisa criar objeto => funções executas diariamente pela classe
 
     public static function iniciarSessaoSegura():void{
-        if(session_start() === PHP_SESSION_NONE){ //verifica se a sessão ja existe
+        if(session_status() === PHP_SESSION_NONE){ //verifica se a sessão ja existe
             //se n tem => cria uma
             //cria os parametros cookie
             session_set_cookie_params([
@@ -60,7 +60,7 @@ final class AuthService {
         $_SESSION=[];
 
         //Limpando os dados do cookies da sessao
-        if(ini_get("session.use_coockies")){
+        if(ini_get("session.use_cookies")){
             $params = session_get_cookie_params();
             setcookie(
                 session_name(),"",time()-42000,

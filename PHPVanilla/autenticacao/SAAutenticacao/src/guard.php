@@ -10,10 +10,12 @@ AuthService::iniciarSessaoSegura();
 if(!isset($_SESSION["usuario_id"])){
     //se não estiver logado -  sem id da sessão
     // redireciona para a tela de login
-    header("Location: login.php? erro=restrito");
+    header("Location: login.php?erro=restrito");
+    exit;
 }
 
 //2. Verifica se a seesão expirou por inatividade
 if(AuthService::verificarExpiracao()){
     header("Location: login.php?erro=expirado");
+    exit;
 }

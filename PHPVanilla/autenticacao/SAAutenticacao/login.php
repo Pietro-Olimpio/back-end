@@ -44,9 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $usuarioDAO = new UsuarioDAO($pdo);
         //busca os dados do usuário
         $usuario = $usuarioDAO->buscarPorEmail($email);
+        $loginValido = $usuario && password_verify($senha, $usuario['senha_hash']);
+        $usuarioDAO->registrarAcesso($email, (bool) $loginValido);
 
         // estou comparando a senha digitada no login com a senha descriptografada do banco
-        if ($usuario && password_verify($senha, $usuario['senha_hash'])) {
+        if ($loginValido) {
             AuthService::autenticar($usuario);
             header('Location: dashboard.php');
             exit;

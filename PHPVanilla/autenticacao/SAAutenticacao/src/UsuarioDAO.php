@@ -57,6 +57,19 @@ final class UsuarioDAO{
         return (bool)$stmt->fetchColumn(); //(bool) => CAST para garantir que o resultado sera booleana
     }
 
+    public function registrarAcesso(string $email, bool $sucesso): void
+    {
+        $sql = 'INSERT INTO auditoria_logins
+            (email, ip, user_agent, sucesso) VALUES (:email, :ip, :agente, :sucesso)';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':email' => strtolower(trim($email)),
+            ':ip' => $_SERVER['REMOTE_ADDR'] ?? 'CLI',
+            ':agente' => $_SERVER['HTTP_USER_AGENT'] ?? 'CLI',
+            ':sucesso' => $sucesso,
+        ]);
+    }
+
     //faltando update
 
     // e um delete
